@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'">
+<title>Coda</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page" id="page">
+
+<!-- 0a. Loading -->
+<section class="view loading" id="v-loading">
+  <span class="label" style="letter-spacing:3px">Vol. 1 — An edition for iPhone</span>
+  <span class="word"><i>Coda</i></span>
+  <div class="meter" id="meter">
+    <div class="hair"><div class="fill" id="load-bar"></div></div>
+    <div class="meter-row"><span class="cap" id="load-cap">Setting the type…</span><span id="load-pct">0%</span></div>
+  </div>
+  <div class="trouble" id="trouble" hidden>
+    <p class="error" id="trouble-text" style="margin:0"></p>
+    <div style="display:flex;gap:18px;align-items:center">
+      <button class="ink" id="retry">Check again</button>
+      <button class="lnk" id="continue-anyway" hidden>Continue with files only</button>
+    </div>
+  </div>
+</section>
+
+<!-- 0b. Landing -->
+<section class="view landing" id="v-landing" hidden>
+  <div class="strap in"><span>VOL. 1 · NO. 00</span><span>AN EDITION FOR IPHONE</span><span>FREE · RUNS ON YOUR MAC</span></div>
+  <h1 class="cover in"><i>Coda</i></h1>
+  <div style="display:flex;gap:56px;align-items:flex-start">
+    <div class="in2" style="flex:1;display:flex;flex-direction:column;gap:22px">
+      <p class="deck">Any song. <i>Twenty-nine</i> seconds.<br>Yours, every time it rings.</p>
+      <p class="lede">Find a song on YouTube or on your Mac, cut the best part, and send it to your iPhone as a ringtone, alarm or text tone. Three steps, no apps to install on the phone.</p>
+      <div style="display:flex;gap:22px;align-items:center;margin-top:4px">
+        <button class="cta" id="begin">Begin — choose a song &nbsp;→</button>
+        <button class="sub" id="begin-file">Open a file instead</button>
+      </div>
+    </div>
+    <div class="contents in3">
+      <span class="label">In this edition</span>
+      <div class="item"><span class="num">i.</span><div><div class="h">Search by name</div><div class="d">Type the song and artist. No links needed.</div></div></div>
+      <div class="item"><span class="num">ii.</span><div><div class="h">Find the chorus</div><div class="d">The loudest 29 seconds, picked for you.</div></div></div>
+      <div class="item"><span class="num">iii.</span><div><div class="h">Three editions</div><div class="d">Ringtone, alarm or text tone.</div></div></div>
+    </div>
+  </div>
+  <figure class="in3" style="margin:auto 0 0;display:flex;flex-direction:column;gap:8px">
+    <div class="bars" id="landing-bars" style="height:46px;cursor:default"></div>
+    <figcaption style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.5px;color:var(--muted)">
+      <span class="foot-note" style="font-size:13px">Every song has a best part. We help you keep it.</span>
+      <span>YOUR SONGS NEVER LEAVE THIS MAC</span>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- 1. Source -->
+<section class="view source" id="v-source" hidden>
+  <header class="mast">
+    <div class="left"><span class="logo"><i>Coda</i></span><span class="label">No. 01 — The source</span></div>
+    <nav><span class="on">I. Source</span><span>II. The cut</span><span>III. Send</span></nav>
+  </header>
+  <h1 class="head">Choose a song.</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="link">Paste a YouTube link</button>
+    <button class="tab" role="tab" data-tab="search">Search by name</button>
+    <button class="tab" role="tab" data-tab="file">Open a file</button>
+  </div>
+
+  <div class="field" data-pane="search">
+    <label for="q" class="label">Song and artist</label>
+    <div class="field-row">
+      <input id="q" class="big-input" placeholder="Song title and artist" autocomplete="off" spellcheck="false" maxlength="200">
+      <button class="ink" id="search-btn">Search</button>
+    </div>
+  </div>
+  <div class="field" data-pane="link" hidden>
+    <label for="link" class="label">YouTube link</label>
+    <div class="field-row">
+      <input id="link" class="big-input" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" maxlength="500">
+    </div>
+    <div class="choice" id="playlist-choice" hidden>
+      <span>This video is part of a playlist.</span>
+      <label><input type="radio" name="pl" value="one" checked>Just this video</label>
+      <label><input type="radio" name="pl" value="all">The whole playlist (up to 50)</label>
+    </div>
+  </div>
+  <div class="field" data-pane="file" hidden>
+    <span class="label">A song on this Mac</span>
+    <div class="field-row">
+      <span class="picked empty" id="picked">No file chosen</span>
+      <button class="ghost" id="choose-file">Choose a file…</button>
+    </div>
+  </div>
+
+  <ol class="results" id="results" aria-label="Results"></ol>
+
+  <div class="actions">
+    <button class="ink" id="go">Download and trim</button>
+    <button class="lnk" id="dl-only">Download only</button>
+    <span class="spacer"></span>
+    <div class="status" id="src-status"><span class="foot-note" id="src-note">* Videos under 15 minutes and 50 MB only.</span></div>
+  </div>
+
+  <footer class="keys">
+    <span><b>TAB</b> SWITCH SOURCE</span><span><b>↑ ↓</b> CHOOSE</span><span><b>ENTER</b> DOWNLOAD AND TRIM</span><span><b>D</b> DOWNLOAD ONLY</span><span><b>Q</b> QUIT</span>
+  </footer>
+</section>
+
+<!-- 2. The cut -->
+<section class="view std" id="v-cut" hidden>
+  <header class="mast">
+    <div class="left"><span class="logo"><i>Coda</i></span><span class="label">No. 02 — The cut</span></div>
+    <nav><span>I. Source</span><span class="on">II. The cut</span><span>III. Send</span></nav>
+  </header>
+  <div class="songline"><span class="title" id="song-title"></span><span class="meta" id="song-meta"></span></div>
+  <figure class="map">
+    <div class="bars" id="map" role="slider" aria-label="Clip position" tabindex="-1"><div class="playhead" id="playhead" hidden></div></div>
+    <div class="axis" id="axis"></div>
+    <figcaption class="foot-note" id="fig-cap">Fig. 1 — Loudness across the song. The passage in plum becomes your ringtone.</figcaption>
+  </figure>
+  <div class="cut-row">
+    <div class="cut-main">
+      <div class="times"><span class="big" id="clip-times"></span><span class="label-15" id="clip-len"></span></div>
+      <div class="nudges">
+        <button class="lnk" data-nudge="-5">← 5 s</button>
+        <button class="lnk" data-nudge="-1">← 1 s</button>
+        <button class="lnk" data-nudge="1">1 s →</button>
+        <button class="lnk" data-nudge="5">5 s →</button>
+        <span style="width:12px"></span>
+        <button class="lnk plum" id="chorus">✦ Find the chorus</button>
+      </div>
+    </div>
+    <fieldset class="edition" id="edition"><legend>EDITION</legend></fieldset>
+  </div>
+  <div class="actions" style="gap:14px">
+    <button class="ghost" id="listen">▶ Listen</button>
+    <button class="ink" id="save">Save the cut</button>
+    <button class="lnk" id="back-source">← Another song</button>
+    <span class="spacer"></span>
+    <span class="foot-note" id="cut-note"></span>
+  </div>
+  <footer class="keys">
+    <span><b>P</b> LISTEN</span><span><b>S</b> SAVE</span><span><b>A</b> FIND THE CHORUS</span><span><b>← →</b> NUDGE 1 S</span><span><b>⇧ ← →</b> NUDGE 5 S</span><span><b>M</b> EDITION</span><span><b>Q</b> QUIT</span>
+  </footer>
+</section>
+
+<!-- 3. Send -->
+<section class="view std" id="v-send" hidden>
+  <header class="mast">
+    <div class="left"><span class="logo"><i>Coda</i></span><span class="label">No. 03 — Delivery</span></div>
+    <nav><span>I. Source</span><span>II. The cut</span><span class="on">III. Send</span></nav>
+  </header>
+  <div class="ready">
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <h1 class="head">Your <span id="ready-kind">ringtone</span> is <i>ready.</i></h1>
+      <span class="sub-head" id="ready-sub"></span>
+    </div>
+    <button class="ghost" id="listen-saved" style="white-space:nowrap">▶ Listen once more</button>
+  </div>
+  <div class="ways">
+    <div class="way">
+      <span class="kicker plum">RECOMMENDED</span>
+      <span class="h">By iCloud Drive</span>
+      <span class="p">Copies it to the Ringtones folder in iCloud Drive. It appears in the Files app on your iPhone a moment later.</span>
+      <div style="margin-top:6px"><button class="ink" id="send-icloud">Send to iCloud</button></div>
+      <span class="done" id="done-icloud"></span>
+    </div>
+    <div class="way">
+      <span class="kicker">NO INTERNET NEEDED</span>
+      <span class="h">By USB cable</span>
+      <span class="p">Makes an .m4r copy and opens Finder. Drag it onto your iPhone in the sidebar.</span>
+      <div style="margin-top:6px"><button class="ghost" id="send-usb">Prepare for Finder</button></div>
+      <span class="done" id="done-usb"></span>
+    </div>
+    <div class="way">
+      <span class="kicker">DO IT YOURSELF</span>
+      <span class="h">Show the file</span>
+      <span class="p">Opens the folder in Finder, so you can AirDrop it or keep it for later.</span>
+      <div style="margin-top:6px"><button class="ghost" id="send-finder">Show in Finder</button></div>
+      <span class="done" id="done-finder"></span>
+    </div>
+  </div>
+  <div class="then">
+    <span class="label">Then, on your iPhone</span>
+    <ol>
+      <li><span class="r">i.</span><span class="txt" id="step-1"></span></li>
+      <li><span class="r">ii.</span><span class="txt" id="step-2"></span></li>
+    </ol>
+  </div>
+  <div class="actions">
+    <button class="lnk" id="again">← Make another</button>
+    <span class="spacer"></span>
+    <span class="foot-note" id="send-note">Your original song was not changed.</span>
+  </div>
+  <footer class="keys">
+    <span><b>1</b> ICLOUD</span><span><b>2</b> USB</span><span><b>3</b> FINDER</span><span><b>N</b> MAKE ANOTHER</span><span><b>Q</b> QUIT</span>
+  </footer>
+</section>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+dQw4w9WgXcQ	Midnight Drive (Official Audio)	Example Artist	3:20
+abcDEF12345	Midnight Drive (Live Session)	Example Artist	4:02
+ZZ_-zz_-ZZ0	A title with	tabs	NA
+not-an-id	Broken line	Somebody	1:00
+xyzXYZ09876	NA	NA	NA
+

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coda — Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF8F2}
+a{color:#7B3F61}a:hover{color:#5A2C47}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.in{animation:rise .8s ease-out both}
+.in2{animation:rise .8s .15s ease-out both}
+.in3{animation:rise .8s .3s ease-out both}
+.cta{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;background:#2B2330;color:#FBF8F2;border:1px solid #2B2330;padding:16px 30px;display:inline-flex;align-items:center;min-height:48px;box-sizing:border-box}
+.cta:hover{background:#7B3F61;border-color:#7B3F61;color:#FBF8F2}
+.sub{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;color:#2B2330;border-bottom:1px solid #2B2330;padding:14px 4px 6px;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+.sub:hover{color:#7B3F61;border-color:#7B3F61}
+</style>
+</helmet>
+<div style="width:1200px;height:800px;box-sizing:border-box;background:#FBF8F2;color:#2B2330;font-family:'Inter',sans-serif;font-size:14px;position:relative;overflow:hidden">
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
+<span style="font-size:11px;letter-spacing:3px;color:#6E6470">VOL. 1 — AN EDITION FOR IPHONE</span>
+<span style="font-family:'Fraunces',serif;font-size:72px;font-weight:300;line-height:1"><i>Coda</i></span>
+<div style="width:360px;display:flex;flex-direction:column;gap:12px">
+<div style="height:1px;background:#E4DCCF;position:relative">
+<div style="{{barStyle}}"></div>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.5px;color:#6E6470">
+<span style="font-family:'Fraunces',serif;font-style:italic;font-size:14px;letter-spacing:0">{{caption}}</span>
+<span>{{pct}}</span>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{landing}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;box-sizing:border-box;padding:40px 64px;display:flex;flex-direction:column;gap:24px">
+
+<div class="in" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #2B2330;padding-bottom:10px;font-size:11px;letter-spacing:2.5px;color:#6E6470">
+<span>VOL. 1 · NO. 00</span>
+<span>AN EDITION FOR IPHONE</span>
+<span>FREE · RUNS ON YOUR MAC</span>
+</div>
+
+<h1 class="in" style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-size:148px;line-height:0.9;letter-spacing:-3px"><i style="color:#7B3F61">Coda</i></h1>
+
+<div style="display:flex;gap:56px;align-items:flex-start">
+<div class="in2" style="flex:1;display:flex;flex-direction:column;gap:22px">
+<p style="margin:0;font-family:'Fraunces',serif;font-size:40px;font-weight:300;line-height:1.15">Any song. <i>Twenty-nine</i> seconds.<br>Yours, every time it rings.</p>
+<p style="margin:0;max-width:520px;color:#4E4552;font-size:15px;line-height:1.7">Find a song on YouTube or on your Mac, cut the best part, and send it to your iPhone as a ringtone, alarm or text tone. Three steps, no apps to install on the phone.</p>
+<div style="display:flex;gap:22px;align-items:center;margin-top:4px">
+<a class="cta" href="Source.dc.html">Begin — choose a song &nbsp;→</a>
+<a class="sub" href="Source.dc.html">Open a file instead</a>
+</div>
+</div>
+
+<div class="in3" style="width:330px;border-left:1px solid #E4DCCF;padding-left:28px;display:flex;flex-direction:column;gap:18px">
+<span style="font-size:11px;letter-spacing:2.5px;color:#6E6470">IN THIS EDITION</span>
+<div style="display:flex;gap:14px;align-items:baseline"><span style="font-family:'Fraunces',serif;font-style:italic;font-size:24px;color:#7B3F61">i.</span><div><div style="font-family:'Fraunces',serif;font-size:19px">Search by name</div><div style="color:#6E6470;font-size:13px;line-height:1.5">Type the song and artist. No links needed.</div></div></div>
+<div style="display:flex;gap:14px;align-items:baseline"><span style="font-family:'Fraunces',serif;font-style:italic;font-size:24px;color:#7B3F61">ii.</span><div><div style="font-family:'Fraunces',serif;font-size:19px">Find the chorus</div><div style="color:#6E6470;font-size:13px;line-height:1.5">The loudest 29 seconds, picked for you.</div></div></div>
+<div style="display:flex;gap:14px;align-items:baseline"><span style="font-family:'Fraunces',serif;font-style:italic;font-size:24px;color:#7B3F61">iii.</span><div><div style="font-family:'Fraunces',serif;font-size:19px">Three editions</div><div style="color:#6E6470;font-size:13px;line-height:1.5">Ringtone, alarm or text tone.</div></div></div>
+</div>
+</div>
+
+<figure class="in3" style="margin:auto 0 0;display:flex;flex-direction:column;gap:8px">
+<div style="height:46px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid #E4DCCF">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="110">
+<div style="{{b.style}}"></div>
+</sc-for>
+</div>
+<figcaption style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.5px;color:#6E6470">
+<span style="font-family:'Fraunces',serif;font-style:italic;font-size:13px;letter-spacing:0">Every song has a best part. We help you keep it.</span>
+<span>YOUR SONGS NEVER LEAVE THIS MAC</span>
+</figcaption>
+</figure>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"phase":{"editor":"enum","options":["auto","loading","landing"],"default":"auto","section":"Preview"},"$preview":{"width":1200,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { p: 0 };
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () {
+      var p = Math.min(100, self.state.p + 2);
+      self.setState({ p: p });
+      if (p >= 100) clearInterval(self.timer);
+    }, 55);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    var phase = this.props.phase ?? 'auto';
+    var p = phase === 'loading' ? 62 : phase === 'landing' ? 100 : this.state.p;
+    var loading = phase === 'loading' || (phase === 'auto' && p < 100);
+    var caption = p < 35 ? 'Setting the type…' : p < 70 ? 'Checking ffmpeg and yt-dlp…' : 'Warming up the press…';
+    var n = 110, bars = [], s = Math.round(0.36 * n), e = Math.round(0.505 * n);
+    for (var i = 0; i < n; i++) {
+      var t = i / n;
+      var env = 0.35 + 0.25 * Math.sin(t * 9) + 0.45 * Math.exp(-Math.pow((t - 0.43) / 0.09, 2)) + 0.2 * Math.exp(-Math.pow((t - 0.78) / 0.07, 2));
+      var h = Math.max(6, Math.min(100, Math.round((env + 0.1 * Math.sin(i * 2.7)) * 90)));
+      bars.push({ style: 'flex:1;height:' + h + '%;background:' + (i >= s && i < e ? '#7B3F61' : '#D9CFC0') });
+    }
+    return {
+      loading: loading,
+      landing: !loading,
+      caption: caption,
+      pct: Math.round(p) + '%',
+      barStyle: 'position:absolute;left:0;top:-1px;height:3px;background:#7B3F61;width:' + p + '%',
+      bars: bars
+    };
+  }
+}
+</script>
+</body>
+</html>

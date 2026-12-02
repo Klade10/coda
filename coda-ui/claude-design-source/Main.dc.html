@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coda — The cut</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF8F2}
+a{color:#7B3F61}a:hover{color:#5A2C47}
+.lnk{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;background:none;border:none;border-bottom:1px solid #2B2330;color:#2B2330;padding:12px 4px 6px;min-height:44px;cursor:pointer}
+.lnk:hover{color:#7B3F61;border-color:#7B3F61}
+.ink{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;background:#2B2330;color:#FBF8F2;border:1px solid #2B2330;padding:14px 26px;min-height:46px;cursor:pointer}
+.ink:hover{background:#7B3F61;border-color:#7B3F61}
+.ghost{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;background:transparent;color:#2B2330;border:1px solid #2B2330;padding:14px 26px;min-height:46px;cursor:pointer}
+.ghost:hover{border-color:#7B3F61;color:#7B3F61}
+</style>
+</helmet>
+<div style="width:1200px;height:800px;box-sizing:border-box;background:#FBF8F2;color:#2B2330;font-family:'Inter',sans-serif;font-size:14px;padding:40px 64px;display:flex;flex-direction:column;gap:26px">
+
+<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #2B2330;padding-bottom:14px">
+<div style="display:flex;align-items:baseline;gap:18px">
+<span style="font-family:'Fraunces',serif;font-size:36px;line-height:1;font-weight:400"><i>Coda</i></span>
+<span style="font-size:11px;letter-spacing:2.5px;color:#6E6470">NO. 02 — THE CUT</span>
+</div>
+<div style="display:flex;gap:26px;font-family:'Fraunces',serif;font-size:15px;color:#6E6470">
+<span>I. Source</span>
+<span style="color:#7B3F61;border-bottom:1px solid #7B3F61;padding-bottom:2px"><i>II. The cut</i></span>
+<span>III. Send</span>
+</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<span style="font-family:'Fraunces',serif;font-style:italic;font-size:26px;font-weight:300">Midnight Drive, <span style="color:#6E6470">by Example Artist</span></span>
+<span style="font-size:12px;letter-spacing:1px;color:#6E6470">3 MIN 20 S · MP3</span>
+</div>
+
+<figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+<div style="height:110px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid #E4DCCF">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="90">
+<div style="{{b.style}}"></div>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#6E6470;letter-spacing:1px">
+<span>0:00</span><span>0:40</span><span>1:20</span><span>2:00</span><span>2:40</span><span>3:20</span>
+</div>
+<figcaption style="font-family:'Fraunces',serif;font-style:italic;font-size:14px;color:#6E6470">Fig. 1 — Loudness across the song. The passage in plum becomes your ringtone.</figcaption>
+</figure>
+
+<div style="display:flex;gap:56px;align-items:flex-start">
+<div style="flex:1;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:baseline;gap:18px">
+<span style="font-family:'Fraunces',serif;font-size:72px;line-height:0.95;font-weight:300">1:12 <i style="color:#7B3F61">to</i> 1:41</span>
+<span style="font-size:12px;letter-spacing:1.5px;color:#6E6470">29.0 SECONDS</span>
+</div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+<button class="lnk">← 5 s</button>
+<button class="lnk">← 1 s</button>
+<button class="lnk">1 s →</button>
+<button class="lnk">5 s →</button>
+<span style="width:12px"></span>
+<button class="lnk" style="color:#7B3F61;border-color:#7B3F61">✦ Find the chorus</button>
+</div>
+</div>
+
+<fieldset style="width:300px;border:none;border-left:1px solid #E4DCCF;margin:0;padding:0 0 0 28px;display:flex;flex-direction:column;gap:12px">
+<legend style="font-size:11px;letter-spacing:2.5px;color:#6E6470;padding:0;margin-bottom:6px;float:left">EDITION</legend>
+<label style="display:flex;gap:12px;align-items:baseline;min-height:30px;cursor:pointer"><input type="radio" name="mode" checked style="accent-color:#7B3F61"><span style="font-family:'Fraunces',serif;font-size:19px">Ringtone</span><span style="font-size:12px;color:#6E6470">29 s</span></label>
+<label style="display:flex;gap:12px;align-items:baseline;min-height:30px;cursor:pointer"><input type="radio" name="mode" style="accent-color:#7B3F61"><span style="font-family:'Fraunces',serif;font-size:19px">Alarm</span><span style="font-size:12px;color:#6E6470">29 s, gentle fade-in</span></label>
+<label style="display:flex;gap:12px;align-items:baseline;min-height:30px;cursor:pointer"><input type="radio" name="mode" style="accent-color:#7B3F61"><span style="font-family:'Fraunces',serif;font-size:19px">Text tone</span><span style="font-size:12px;color:#6E6470">5 s</span></label>
+</fieldset>
+</div>
+
+<div style="display:flex;gap:14px;align-items:center">
+<button class="ghost">▶ Listen</button>
+<button class="ink">Save the cut</button>
+<span style="flex:1"></span>
+<span style="font-family:'Fraunces',serif;font-style:italic;font-size:14px;color:#6E6470">† Loudest passage found at 1:12, −8.4 LUFS.</span>
+</div>
+
+<div style="margin-top:auto;border-top:1px solid #E4DCCF;padding-top:12px;display:flex;gap:28px;font-size:11px;letter-spacing:1.5px;color:#6E6470">
+<span><b style="color:#2B2330">P</b> LISTEN</span>
+<span><b style="color:#2B2330">S</b> SAVE</span>
+<span><b style="color:#2B2330">A</b> FIND THE CHORUS</span>
+<span><b style="color:#2B2330">← →</b> NUDGE 1 S</span>
+<span><b style="color:#2B2330">⇧ ← →</b> NUDGE 5 S</span>
+<span><b style="color:#2B2330">M</b> EDITION</span>
+<span><b style="color:#2B2330">Q</b> QUIT</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var n = 90, bars = [];
+    var s = Math.round(72 / 200 * n), e = Math.round(101 / 200 * n);
+    for (var i = 0; i < n; i++) {
+      var t = i / n;
+      var env = 0.35 + 0.25 * Math.sin(t * 9) + 0.45 * Math.exp(-Math.pow((t - 0.43) / 0.09, 2)) + 0.2 * Math.exp(-Math.pow((t - 0.78) / 0.07, 2));
+      var h = Math.max(6, Math.min(100, Math.round((env + 0.1 * Math.sin(i * 2.7)) * 90)));
+      if (t < 0.03 || t > 0.97) h = 5;
+      var sel = i >= s && i < e;
+      bars.push({ style: 'flex:1;height:' + h + '%;background:' + (sel ? '#7B3F61' : '#D9CFC0') });
+    }
+    return { bars: bars };
+  }
+}
+</script>
+</body>
+</html>

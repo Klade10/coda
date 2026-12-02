@@ -1,0 +1,17 @@
+# Python environment and caches
+.venv
+.venv/
+.venv.nosync/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Your music and the tones you make
+mp3_downloads/
+Ringtones/
+*.mp3
+*.m4a
+*.m4r
+
+# macOS
+.DS_Store
