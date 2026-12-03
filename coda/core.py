@@ -16,14 +16,14 @@ from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import parse_qs, urlparse
 
+from coda import paths
+from coda.paths import (DEFAULT_DOWNLOAD_DIR, ICLOUD_DRIVE, ICLOUD_RINGTONES,  # noqa: F401
+                        PROJECT_DIR)
+
 # ---------------------------------------------------------------------------
 # Settings
 # ---------------------------------------------------------------------------
 AUDIO_BITRATE = "192k"
-PROJECT_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_DOWNLOAD_DIR = PROJECT_DIR / "mp3_downloads"
-ICLOUD_DRIVE = Path.home() / "Library" / "Mobile Documents" / "com~apple~CloudDocs"
-ICLOUD_RINGTONES = ICLOUD_DRIVE / "Ringtones"
 AUDIO_EXTENSIONS = {".mp3", ".m4a", ".wav", ".flac", ".aac", ".ogg", ".opus",
                     ".aiff", ".aif", ".webm"}
 
@@ -84,12 +84,23 @@ def get_mode(name: str) -> Mode:
 # Tools
 # ---------------------------------------------------------------------------
 def missing_tools(*tools: str) -> list[str]:
-    return [t for t in tools if shutil.which(t) is None]
+    return [t for t in tools if paths.tool(t) is None]
+
+
+def tool(name: str) -> str:
+    """Absolute path of a tool (app bundle first, then PATH), or a plain error."""
+    found = paths.tool(name)
+    if found is None:
+        check_tools(name)        # raises with the install hint
+    return found  # type: ignore[return-value]
 
 
 def check_tools(*tools: str) -> None:
     missing = missing_tools(*tools)
     if missing:
+        if paths.FROZEN:
+            raise RingtoneError(f"Coda's copy of {', '.join(missing)} is missing. "
+                                "Download Coda again and replace the app.")
         fixes = sorted({TOOL_HINTS[t] for t in missing})
         raise RingtoneError(f"Missing: {', '.join(missing)}. On a Mac, install with:  "
                             + "  and  ".join(fixes))
@@ -134,7 +145,14 @@ def safe_path(path: Path | str) -> Path:
 # ---------------------------------------------------------------------------
 # YouTube: search and download (yt-dlp)
 # ---------------------------------------------------------------------------
-YTDLP_BASE = ["yt-dlp", "--ignore-config"]   # never load a yt-dlp.conf (it can contain --exec)
+def ytdlp_base(for_download: bool = False) -> list[str]:
+    """yt-dlp with no config files (a yt-dlp.conf can contain --exec), and told
+    exactly which ffmpeg and deno to use, so nothing depends on PATH."""
+    cmd = [tool("yt-dlp"), "--ignore-config"]
+    if for_download:
+        cmd += ["--ffmpeg-location", tool("ffmpeg"),
+                "--no-js-runtimes", "--js-runtimes", f"deno:{tool('deno')}"]
+    return cmd
 
 
 @dataclass(frozen=True)
@@ -173,7 +191,7 @@ def search_youtube(query: str, count: int = 5) -> list[SearchResult]:
     if len(query) > 200:
         raise RingtoneError("That search is too long. Try just the song and artist.")
     check_tools("yt-dlp")
-    cmd = YTDLP_BASE + [
+    cmd = ytdlp_base() + [
         "--flat-playlist", "--no-warnings",
         "--print", "%(id)s\t%(title)s\t%(channel)s\t%(duration_string)s",
         "--", f"ytsearch{count}:{query}",
@@ -214,7 +232,7 @@ def download_audio(url: str, out_dir: Path, whole_playlist: Optional[bool] = Non
 
     with tempfile.TemporaryDirectory() as tmp:
         paths_file = Path(tmp) / "paths.txt"
-        cmd = YTDLP_BASE + [
+        cmd = ytdlp_base(for_download=True) + [
             "--extract-audio", "--audio-format", "mp3", "--audio-quality", "0",
             "--yes-playlist" if whole_playlist else "--no-playlist",
             "--playlist-items", items,
@@ -277,15 +295,23 @@ def _run_with_progress(cmd: list[str], on_progress: ProgressFn) -> tuple[int, st
 # ---------------------------------------------------------------------------
 # Reading audio
 # ---------------------------------------------------------------------------
-FFPROBE = ["ffprobe", "-v", "error", "-protocol_whitelist", "file"]
-FFMPEG = ["ffmpeg", "-hide_banner", "-nostdin", "-protocol_whitelist", "file"]
+FFPROBE_ARGS = ["-v", "error", "-protocol_whitelist", "file"]
+FFMPEG_ARGS = ["-hide_banner", "-nostdin", "-protocol_whitelist", "file"]
+
+
+def ffprobe_cmd() -> list[str]:
+    return [tool("ffprobe")] + FFPROBE_ARGS
+
+
+def ffmpeg_cmd() -> list[str]:
+    return [tool("ffmpeg")] + FFMPEG_ARGS
 
 
 def get_duration(song: Path) -> float:
     """Return the song length in seconds, using ffprobe."""
     song = safe_path(song)
     result = subprocess.run(
-        FFPROBE + ["-show_entries", "format=duration",
+        ffprobe_cmd() + ["-show_entries", "format=duration",
                    "-of", "default=noprint_wrappers=1:nokey=1", str(song)],
         capture_output=True, text=True,
     )
@@ -348,7 +374,7 @@ def measure_loudness(song: Path) -> list[float]:
     average of its readings, turned back into dB.
     """
     song = safe_path(song)
-    cmd = FFMPEG + ["-nostats", "-i", str(song), "-vn",
+    cmd = ffmpeg_cmd() + ["-nostats", "-i", str(song), "-vn",
                     "-af", "ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.M:file=-",
                     "-f", "null", "-"]
     result = subprocess.run(cmd, capture_output=True, text=True)
@@ -463,7 +489,7 @@ def render_clip(plan: ClipPlan, out_file: Path) -> Path:
     fade_out_start = max(0.0, plan.length - fade_out)
     fades = (f"afade=t=in:st=0:d={fade_in},"
              f"afade=t=out:st={fade_out_start}:d={fade_out}")
-    cmd = FFMPEG + [
+    cmd = ffmpeg_cmd() + [
         "-loglevel", "error", "-y",
         "-ss", str(plan.start), "-t", str(plan.length), "-i", str(source),
         "-vn", "-af", fades,
@@ -478,10 +504,11 @@ def render_clip(plan: ClipPlan, out_file: Path) -> Path:
 
 
 def default_out_dir() -> Path:
-    """iCloud Drive/Ringtones on a Mac with iCloud Drive; otherwise ./Ringtones."""
+    """iCloud Drive/Ringtones on a Mac with iCloud Drive; otherwise a local folder
+    (~/Music/Coda/Ringtones in the app, ./Ringtones from source)."""
     if ICLOUD_DRIVE.is_dir():
         return ICLOUD_RINGTONES
-    return PROJECT_DIR / "Ringtones"
+    return paths.LOCAL_RINGTONES
 
 
 def unique_path(path: Path) -> Path:
@@ -508,11 +535,16 @@ def songs_in_folder(folder: Path) -> list[Path]:
 # ---------------------------------------------------------------------------
 # Playback
 # ---------------------------------------------------------------------------
+AFPLAY = Path("/usr/bin/afplay")       # built into macOS
+OPEN = Path("/usr/bin/open")
+
+
 def find_player() -> Optional[list[str]]:
-    if shutil.which("afplay"):
-        return ["afplay"]
-    if shutil.which("ffplay"):
-        return ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"]
+    if AFPLAY.exists():
+        return [str(AFPLAY)]
+    ffplay = shutil.which("ffplay")
+    if ffplay:
+        return [ffplay, "-nodisp", "-autoexit", "-loglevel", "quiet"]
     return None
 
 
@@ -555,5 +587,11 @@ def make_m4r(tone: Path) -> Path:
 
 
 def reveal_in_finder(path: Path) -> None:
-    if shutil.which("open"):
-        subprocess.run(["open", "-R", str(safe_path(path))])
+    if OPEN.exists():
+        subprocess.run([str(OPEN), "-R", str(safe_path(path))])
+
+
+def open_folder(path: Path) -> None:
+    path.mkdir(parents=True, exist_ok=True)
+    if OPEN.exists():
+        subprocess.run([str(OPEN), str(safe_path(path))])

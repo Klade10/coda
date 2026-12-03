@@ -10,12 +10,34 @@ Find a song on YouTube or on your Mac, cut the best part, and send it to your iP
 
 Your songs stay on your Mac, and the original files are never changed.
 
+## Download the app
+
+**👉 [Download Coda for Mac from Releases](https://github.com/Klade10/coda/releases/latest)**
+
+This is the easiest way. Everything Coda needs is inside the app; you don't need Homebrew, Python or Terminal.
+
+- **Requirements:** a Mac with Apple Silicon (M1 or later), running macOS 14 Sonoma or later.
+- **Install:** open `Coda-<version>.dmg` and drag Coda to Applications.
+- **First launch:** Coda isn't signed with a paid Apple Developer ID, so macOS blocks it the first time. Click **Done**, then go to **System Settings › Privacy & Security** and click **Open Anyway** next to Coda. You only do this once.
+
+The [release notes](https://github.com/Klade10/coda/releases/latest) have the checksum for verifying your download, and the full install steps.
+
 ---
 
-## What you need
+## Run from source (developers)
+
+The rest of this page is for running Coda from its source code.
+
+### What you need
 
 - A **Mac** running macOS
-- **Python 3.9 or newer**. Check with `python3 --version`.
+- **Python 3.11 or newer**, with **3.13 recommended**. Check with:
+
+  ```bash
+  python3 --version
+  ```
+
+  If it prints 3.10 or lower (macOS's built-in Python is 3.9), install Python 3.13 from **[python.org](https://www.python.org/downloads/macos/)** and use `python3.13` in the setup below. Coda stops with a clear message if it's started with an older Python.
 - **[Homebrew](https://brew.sh)**, to install the tools below
 - An **iPhone with iOS 26 or later** for the simplest way to set the tone. Older iOS versions can use the USB-cable method.
 
@@ -43,17 +65,19 @@ This downloads the project into a folder called `coda` and moves into it.
 ### 3. Set up Python (once)
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+python3.13 -m venv .venv
+.venv/bin/pip install --only-binary=:all: --no-binary=proxy-tools -r requirements.txt
 ```
 
-The first line creates a private Python environment in a folder called `.venv`, so nothing is installed system-wide. The second line installs **pywebview**, which draws the Coda window.
+The first line creates a private Python environment in a folder called `.venv`, so nothing is installed system-wide. (Any `python3` that's version 3.11 or newer works in place of `python3.13`.)
+
+The second line installs **pywebview**, which draws the Coda window. The `--only-binary` part installs only ready-made packages and never compiles anything, which avoids build errors on new Xcode versions. The one exception, `proxy-tools`, is a tiny pure-Python package with nothing to compile.
 
 > **If the folder is on an iCloud-synced Desktop or Documents folder,** use these two lines instead:
 >
 > ```bash
-> python3 -m venv .venv.nosync && ln -s .venv.nosync .venv
-> .venv/bin/pip install -r requirements.txt
+> python3.13 -m venv .venv.nosync && ln -s .venv.nosync .venv
+> .venv/bin/pip install --only-binary=:all: --no-binary=proxy-tools -r requirements.txt
 > ```
 >
 > iCloud never syncs folders whose names end in `.nosync`. Without this, iCloud can move the environment's files to the cloud, and the app hangs at start.
@@ -167,6 +191,8 @@ Run `.venv/bin/python ringtone.py --help` to see every option.
 
 | Problem | Fix |
 | --- | --- |
+| *"Apple could not verify “Coda”…"* (downloaded app) | Expected for the unsigned app. Go to **System Settings › Privacy & Security** and click **Open Anyway** (once). |
+| *"Coda needs Python 3.11 or newer"* | Install Python 3.13 from [python.org](https://www.python.org/downloads/macos/), then redo [step 3](#3-set-up-python-once) with `python3.13`. Or [download the app](#download-the-app) instead. |
 | `no such file or directory: .venv/bin/python` | You're not in the project folder, so `cd` into it first. Or you haven't done [step 3](#3-set-up-python-once) yet. |
 | "The Coda window needs pywebview" | You ran `python3 ringtone.py`. Use `.venv/bin/python ringtone.py` instead. |
 | Nothing seems to happen | The window may have opened behind other windows. Check the Dock or use ⌘-Tab. |
@@ -190,7 +216,10 @@ Run `.venv/bin/python ringtone.py --help` to see every option.
 ```
 ringtone.py          entry point: opens the window, or runs the terminal version
 coda/core.py         all the work: search, download, loudness, cut, send (no UI)
+coda/paths.py        where tools and user files live (app bundle vs source)
+coda/updater.py      signature-checked yt-dlp updates (coda/pgp.py, coda/ytdlp_key.py)
 coda/api.py          the Python object the window talks to (checks every input)
+scripts/, packaging/ building the .dmg (see below)
 coda/web/            the window: index.html, styles.css, app.js, fonts
 coda-ui/             the approved design and build brief (reference only)
 tests/               pytest suite: synthetic audio, no network
@@ -205,6 +234,27 @@ To run the tests:
 
 The first line installs pytest. The second runs the tests, which make their own test audio with ffmpeg and never use the network.
 
+### Building the Mac app
+
+```bash
+scripts/build_dmg.sh                 # builds build/pyi-dist/Coda.app and dist/Coda-<version>.dmg
+scripts/test_app_no_homebrew.sh      # checks the built app works with no Homebrew on PATH
+```
+
+The build needs:
+- **Python 3.13 from python.org** (not Homebrew's), so the app runs on macOS 14
+- **`create-dmg`** (`brew install create-dmg`)
+
+What the build does:
+- **Packages:** installs exact, hash-pinned packages from `requirements-build*.txt` (wheels only).
+- **Tools:** downloads ffmpeg, ffprobe, deno and yt-dlp, and checks each against the SHA-256 pinned in `scripts/tools.lock`. Any mismatch stops the build.
+- **Signing:** signs the app ad-hoc.
+- **macOS version:** checks that every binary runs on macOS 14.
+
+The version lives in the `VERSION` file. The `.dmg` and the `build/` and `dist/` folders are never committed.
+
 ## Credits
+
+© 2026 Prithvi Kunder. All rights reserved.
 
 The fonts are [Fraunces](https://github.com/undercasetype/Fraunces) and [Inter](https://github.com/rsms/inter), both under the SIL Open Font License; the licence files are in `coda/web/fonts/`. Coda is built with [pywebview](https://pywebview.flowrl.com), [ffmpeg](https://ffmpeg.org) and [yt-dlp](https://github.com/yt-dlp/yt-dlp).

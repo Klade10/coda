@@ -42,6 +42,8 @@ def test_only_safe_methods_are_public(api):
         "check_tools", "search", "download", "link_has_playlist", "open_file", "load_song",
         "place", "find_chorus", "listen", "listen_saved", "stop", "save", "send_icloud",
         "send_usb", "show_in_finder", "show_downloads", "quit",
+        "about", "credits", "licence_text",
+        "youtube_support", "update_youtube_support", "reset_youtube_support",
     }
 
 

@@ -20,7 +20,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from coda import core
+from coda import core, paths, updater
 
 MAX_TEXT = 500
 
@@ -144,7 +144,7 @@ class Api:
             paths = core.download_audio(url, self._download_dir, playlist, on_progress=progress)
             with self._lock:
                 songs = [self._register(p) for p in paths]
-            return {"songs": songs, "folder": str(self._download_dir)}
+            return {"songs": songs, "folder": self._download_dir.name}
         return self._job("download", work)
 
     def link_has_playlist(self, url: Any) -> dict:
@@ -269,9 +269,55 @@ class Api:
         return {}
 
     def show_downloads(self) -> dict:
-        self._download_dir.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["open", str(core.safe_path(self._download_dir))])
+        core.open_folder(self._download_dir)
         return {}
+
+    # ------------------------------------------------------------------ colophon
+    def about(self) -> dict:
+        return {"version": paths.app_version(), "frozen": paths.FROZEN}
+
+    def credits(self) -> dict:
+        """Components, versions, licences and the ffmpeg source details,
+        generated at build time (build/credits/credits.json)."""
+        from coda import COPYRIGHT
+        f = paths.CREDITS_DIR / "credits.json"
+        if not f.is_file():
+            return {"version": paths.app_version(), "components": [], "built": False,
+                    "copyright": COPYRIGHT}
+        data = json.loads(f.read_text(encoding="utf-8"))
+        data["version"] = paths.app_version()
+        data["copyright"] = COPYRIGHT
+        data["built"] = True
+        return data
+
+    def licence_text(self, component: Any) -> str:
+        """Full licence text of one listed component (never an arbitrary file)."""
+        name = self._text(component, "component")
+        data = self.credits()
+        for c in data.get("components", []):
+            if c.get("id") == name and c.get("licence_file"):
+                p = (paths.CREDITS_DIR / c["licence_file"]).resolve()
+                if p.parent == paths.CREDITS_DIR.resolve() / "licences" and p.is_file():
+                    return p.read_text(encoding="utf-8", errors="replace")
+        raise core.RingtoneError("No licence text for that component.")
+
+    # ------------------------------------------------------------------ YouTube support
+    def youtube_support(self) -> str:
+        return self._job("yt-status", updater.current)
+
+    def update_youtube_support(self) -> str:
+        def progress(msg: str) -> None:
+            self._emit({"type": "yt-progress", "message": msg})
+
+        def work() -> dict:
+            try:
+                return updater.update(progress)
+            except updater.UpdateError as e:
+                raise core.RingtoneError(str(e))
+        return self._job("yt-update", work)
+
+    def reset_youtube_support(self) -> str:
+        return self._job("yt-reset", updater.reset)
 
     def quit(self) -> None:
         self.stop()
@@ -283,7 +329,7 @@ def run_app(download_dir: Path, out_dir: Path, debug: bool = False) -> None:
     import webview
 
     api = Api(download_dir, out_dir)
-    index = Path(__file__).resolve().parent / "web" / "index.html"
+    index = paths.WEB_DIR / "index.html"
     window = webview.create_window(
         "Coda", url=str(index), js_api=api,
         width=1200, height=800, min_size=(1200, 800),

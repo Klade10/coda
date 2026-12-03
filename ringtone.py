@@ -18,15 +18,28 @@ All the real work lives in coda/core.py. Your original songs are never changed.
 
 from __future__ import annotations
 
-import argparse
-import shlex
 import sys
-import tempfile
-from pathlib import Path
-from typing import Optional
 
-from coda import core
-from coda.core import RingtoneError, fmt_time, parse_time
+if sys.version_info < (3, 11):
+    sys.exit(
+        "Coda needs Python 3.11 or newer, but this is Python "
+        f"{sys.version_info.major}.{sys.version_info.minor}.\n"
+        "  • Easiest: download the ready-made app from "
+        "https://github.com/Klade10/coda/releases\n"
+        "  • Or install Python 3.13 from https://www.python.org/downloads/macos/ ,\n"
+        "    then set up again:  python3.13 -m venv .venv && "
+        ".venv/bin/pip install -r requirements.txt")
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import shlex  # noqa: E402
+import subprocess  # noqa: E402
+import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+from typing import Optional  # noqa: E402
+
+from coda import core, paths  # noqa: E402
+from coda.core import RingtoneError, fmt_time, parse_time  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Small prompt helpers
@@ -413,7 +426,28 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ui", action="store_true", help="open the Coda window")
     parser.add_argument("--menu", action="store_true", help="step-by-step menu in the terminal")
     parser.add_argument("--debug-ui", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--check-tools", action="store_true", help=argparse.SUPPRESS)
     return parser
+
+
+def check_tools_report() -> int:
+    """Print where each tool comes from and its version (used by the build's self-test)."""
+    report = {"version": paths.app_version(), "frozen": paths.FROZEN, "tools": {}}
+    ok = True
+    for name in paths.TOOLS:
+        path = paths.tool(name)
+        entry = {"path": path, "source": paths.tool_source(path)}
+        if path:
+            flag = "-version" if name in ("ffmpeg", "ffprobe") else "--version"
+            r = subprocess.run([path, flag], capture_output=True, text=True, timeout=120)
+            entry["version"] = (r.stdout or r.stderr).strip().splitlines()[0] if r.returncode == 0 else None
+            ok = ok and r.returncode == 0
+        else:
+            ok = False
+        report["tools"][name] = entry
+    report["ok"] = ok
+    print(json.dumps(report, indent=2))
+    return 0 if ok else 1
 
 
 def open_ui(args: argparse.Namespace) -> int:
@@ -442,6 +476,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             parser.error("--start must look like 75 or 1:15")
     if args.source and args.search:
         parser.error("give a link/file or --search, not both")
+
+    if args.check_tools:
+        return check_tools_report()
 
     wants_ui = args.ui or (not argv) or args.debug_ui
     if wants_ui and not args.menu:

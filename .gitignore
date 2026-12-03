@@ -15,3 +15,11 @@ Ringtones/
 
 # macOS
 .DS_Store
+
+# Build output (never commit the .dmg)
+dist/
+build/
+*.dmg
+*.dmg.sha256
+build
+build.nosync/

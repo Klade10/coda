@@ -1,0 +1,6 @@
+# Top-level build dependencies for Coda.app (resolved + hash-pinned into
+# requirements-build.txt by scripts/lock_build_deps.sh).
+pywebview==6.2.1      # the window (pulls in pyobjc, bottle, proxy_tools, typing_extensions)
+certifi               # CA certificates for the in-app yt-dlp updater (HTTPS)
+pyinstaller           # builds Coda.app
+pillow                # build only: draws the app icon and the .dmg background

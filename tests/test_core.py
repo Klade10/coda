@@ -208,10 +208,11 @@ def test_search_command_is_safe(monkeypatch):
     fake = FakeRun((FIXTURES / "ytsearch.txt").read_text())
     monkeypatch.setattr(core.subprocess, "run", fake)
     monkeypatch.setattr(core, "check_tools", lambda *t: None)
+    monkeypatch.setattr(core.paths, "tool", lambda t: f"/fake/bin/{t}")
     results = core.search_youtube("--exec rm -rf ~  artist   song")
     assert len(results) == 4
     cmd = fake.cmds[0]
-    assert cmd[:2] == ["yt-dlp", "--ignore-config"]
+    assert cmd[0].endswith("yt-dlp") and cmd[1] == "--ignore-config"
     assert cmd[-2] == "--"
     assert cmd[-1] == "ytsearch5:--exec rm -rf ~ artist song"   # one argument, after --
 
@@ -228,11 +229,14 @@ def test_download_command_has_limits_and_ignores_config(monkeypatch, tmp_path):
     fake = FakeRun()
     monkeypatch.setattr(core.subprocess, "run", fake)
     monkeypatch.setattr(core, "check_tools", lambda *t: None)
+    monkeypatch.setattr(core.paths, "tool", lambda t: f"/fake/bin/{t}")
     with pytest.raises(core.RingtoneError):      # nothing "downloaded" by the fake
         core.download_audio("https://youtu.be/dQw4w9WgXcQ", tmp_path, first_only=True)
     cmd = fake.cmds[0]
-    assert cmd[:2] == ["yt-dlp", "--ignore-config"]
+    assert cmd[0].endswith("yt-dlp") and cmd[1] == "--ignore-config"
     assert cmd[-2:] == ["--", "https://youtu.be/dQw4w9WgXcQ"]
+    assert "--ffmpeg-location" in cmd and "--no-js-runtimes" in cmd
+    assert any(a.startswith("deno:/") for a in cmd)          # pinned deno, absolute path
     joined = " ".join(cmd)
     assert "--max-filesize 50M" in joined
     assert "--match-filters duration < 900" in joined
@@ -243,6 +247,7 @@ def test_download_playlist_limit(monkeypatch, tmp_path):
     fake = FakeRun()
     monkeypatch.setattr(core.subprocess, "run", fake)
     monkeypatch.setattr(core, "check_tools", lambda *t: None)
+    monkeypatch.setattr(core.paths, "tool", lambda t: f"/fake/bin/{t}")
     with pytest.raises(core.RingtoneError):
         core.download_audio("https://www.youtube.com/playlist?list=PL1", tmp_path)
     assert "--playlist-items 1:50" in " ".join(fake.cmds[0])
@@ -255,7 +260,7 @@ def test_download_rejects_other_sites(tmp_path):
 
 
 def test_download_requires_deno(monkeypatch, tmp_path):
-    monkeypatch.setattr(core.shutil, "which", lambda t: None if t == "deno" else "/usr/bin/" + t)
+    monkeypatch.setattr(core.paths, "tool", lambda t: None if t == "deno" else "/usr/bin/" + t)
     with pytest.raises(core.RingtoneError, match="brew install deno"):
         core.download_audio("https://youtu.be/dQw4w9WgXcQ", tmp_path)
 
@@ -273,8 +278,9 @@ def test_protocol_looking_file_name_is_read_as_a_file(steady_tone, tmp_path, mon
 
 
 def test_every_ffmpeg_call_whitelists_files():
-    assert core.FFMPEG[-2:] == ["-protocol_whitelist", "file"]
-    assert core.FFPROBE[-2:] == ["-protocol_whitelist", "file"]
+    assert core.FFMPEG_ARGS[-2:] == ["-protocol_whitelist", "file"]
+    assert core.FFPROBE_ARGS[-2:] == ["-protocol_whitelist", "file"]
+    assert Path(core.ffmpeg_cmd()[0]).is_absolute()
 
 
 def test_no_shell_true_anywhere():

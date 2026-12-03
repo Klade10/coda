@@ -50,7 +50,7 @@
     <div class="bars" id="landing-bars" style="height:46px;cursor:default"></div>
     <figcaption style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.5px;color:var(--muted)">
       <span class="foot-note" style="font-size:13px">Every song has a best part. We help you keep it.</span>
-      <span>YOUR SONGS NEVER LEAVE THIS MAC</span>
+      <span>YOUR SONGS NEVER LEAVE THIS MAC · <button class="inline-link" id="open-colophon">COLOPHON</button></span>
     </figcaption>
   </figure>
 </section>
@@ -101,6 +101,14 @@
     <button class="lnk" id="dl-only">Download only</button>
     <span class="spacer"></span>
     <div class="status" id="src-status"><span class="foot-note" id="src-note">* Videos under 15 minutes and 50 MB only.</span></div>
+  </div>
+
+  <div class="yt-line" id="yt-line">
+    <span class="label">YouTube support</span>
+    <span class="foot-note" id="yt-version">checking…</span>
+    <button class="inline-link" id="yt-update">Check for YouTube support update</button>
+    <button class="inline-link" id="yt-reset" hidden>Reset YouTube support to bundled version</button>
+    <span class="foot-note" id="yt-msg"></span>
   </div>
 
   <footer class="keys">
@@ -196,6 +204,41 @@
   </div>
   <footer class="keys">
     <span><b>1</b> ICLOUD</span><span><b>2</b> USB</span><span><b>3</b> FINDER</span><span><b>N</b> MAKE ANOTHER</span><span><b>Q</b> QUIT</span>
+  </footer>
+</section>
+
+<!-- Colophon: credits and licences -->
+<section class="view std" id="v-colophon" hidden>
+  <header class="mast">
+    <div class="left"><span class="logo"><i>Coda</i></span><span class="label">No. 04 — Colophon</span></div>
+    <nav><button class="inline-link serif-link" id="colophon-back">← Back</button></nav>
+  </header>
+  <div class="colophon">
+    <div class="col-intro">
+      <h1 class="head">Colophon<i>.</i></h1>
+      <p class="lede" id="col-version"></p>
+      <p class="lede">Coda is free software built on the work of others. Each part keeps its own licence, listed here in full.</p>
+    </div>
+    <div class="col-body" id="col-body">
+      <table class="credits" id="credits-table">
+        <thead><tr><th>Component</th><th>Version</th><th>Licence</th><th>Source</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <section class="ffmpeg-note" id="ffmpeg-note" hidden>
+        <span class="label">About FFmpeg</span>
+        <p class="body-copy" id="ffmpeg-text"></p>
+        <ul class="links" id="ffmpeg-links"></ul>
+        <span class="label">ffmpeg -L</span>
+        <pre class="licence" id="ffmpeg-L"></pre>
+      </section>
+      <section id="licence-box" hidden>
+        <span class="label" id="licence-title"></span>
+        <pre class="licence" id="licence-text"></pre>
+      </section>
+    </div>
+  </div>
+  <footer class="keys">
+    <span><b>ESC</b> BACK</span><span><b>Q</b> QUIT</span>
   </footer>
 </section>
 

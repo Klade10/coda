@@ -1,0 +1,42 @@
+# Tools bundled inside Coda.app/Contents/Resources/bin  (sourced by scripts/build_dmg.sh)
+#
+# Every download is checked against the SHA-256 pinned here; the build stops on any mismatch.
+# Each pin was cross-checked on 2026-12-02 against the publisher's own checksum file
+# (ffmpeg: <zip>.sha256 · deno: <zip>.sha256sum · yt-dlp: SHA2-256SUMS, whose GPG
+# signature was verified with yt-dlp's release key below).
+# To update a tool: change its version/URL, rerun the cross-check, and paste the new hash.
+
+# --- FFmpeg 9.1 (ffmpeg + ffprobe), static arm64 release build by Martin Riedl ----------
+FFMPEG_VERSION=9.1
+FFMPEG_URL=https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip
+FFMPEG_SHA256=1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1
+FFPROBE_URL=https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip
+FFPROBE_SHA256=6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd
+FFMPEG_LICENCE=GPL-3.0-or-later
+FFMPEG_TEAM_ID=KU3N25YGLU            # Developer ID Application: Martin Riedl
+FFMPEG_SOURCE=https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+FFMPEG_BUILD_SCRIPTS_COMMIT=78d7b7d9ff77fe8442c727636c0386a8a23b6adf
+FFMPEG_BUILD_SCRIPTS=https://git.martin-riedl.de/ffmpeg/build-script/src/commit/78d7b7d9ff77fe8442c727636c0386a8a23b6adf
+FFMPEG_BUILD_INFO=https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/versions.txt
+FFMPEG_BUILDER="Martin Riedl (ffmpeg.martin-riedl.de)"
+GPL3_URL=https://www.gnu.org/licenses/gpl-3.0.txt
+GPL3_SHA256=3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
+
+# --- deno 2.9.8 (JavaScript runtime yt-dlp needs for YouTube) ----------------------------
+DENO_VERSION=2.9.8
+DENO_URL=https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-apple-darwin.zip
+DENO_SHA256=9f0bf660393da2eaff044cdc7444cb08c73f235849b61d224d825a194ce7c98e
+DENO_LICENCE=MIT
+DENO_TEAM_ID=2H4KBF436B              # Developer ID Application: Deno Land Inc.
+DENO_SOURCE=https://github.com/denoland/deno/tree/v2.9.8
+DENO_LICENCE_URL=https://raw.githubusercontent.com/denoland/deno/v2.9.8/LICENSE.md
+
+# --- yt-dlp 2026.11.23 (YouTube downloads) -----------------------------------------------
+YTDLP_VERSION=2026.11.23
+YTDLP_URL=https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp_macos
+YTDLP_SHA256=57654854886d0398a798895aadf5173e2749fbb5e249b9f3728022ab376e11fb
+YTDLP_LICENCE=Unlicense
+YTDLP_SOURCE=https://github.com/yt-dlp/yt-dlp/tree/2026.11.23
+YTDLP_LICENCE_URL=https://raw.githubusercontent.com/yt-dlp/yt-dlp/2026.11.23/LICENSE
+# yt-dlp release-signing key (embedded in coda/ytdlp_key.py, used by the in-app updater)
+YTDLP_KEY_FINGERPRINT=AC0CBBE6848D6A873464AF4E57CF65933B5A7581

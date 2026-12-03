@@ -74,6 +74,7 @@
     event: function (p) {
       if (p.type === 'progress') return onProgress(p);
       if (p.type === 'play-start') return onPlayStart(p);
+      if (p.type === 'yt-progress') return ytMsg(p.message);
       var handler = state.jobs[p.job];
       if (!handler) { if (p.job) early[p.job] = p; return; }
       delete state.jobs[p.job];
@@ -82,7 +83,8 @@
   };
 
   function show(view) {
-    ['loading', 'landing', 'source', 'cut', 'send'].forEach(function (v) {
+    if (view === 'colophon' && state.view !== 'colophon') state.backTo = state.view;
+    ['loading', 'landing', 'source', 'cut', 'send', 'colophon'].forEach(function (v) {
       $('v-' + v).hidden = v !== view;
     });
     state.view = view;
@@ -123,6 +125,7 @@
 
   function afterCheck(r) {
     if (r.error) return trouble('The press wouldn’t start: ' + r.error, false);
+    ytStatus();
     if (r.modes && r.modes.length) state.modes = r.modes;
     buildEditions();
     if (r.missing.length) {
@@ -294,7 +297,7 @@
       if (!p.ok) return note(p.error, 'error');
       var songs = p.data.songs;
       if (downloadOnly) {
-        note('Saved ' + songs.length + (songs.length === 1 ? ' song' : ' songs') + ' to mp3_downloads.');
+        note('Saved ' + songs.length + (songs.length === 1 ? ' song' : ' songs') + ' to ' + p.data.folder + '.');
         var b = el('button', 'lnk', 'Show in Finder');
         b.addEventListener('click', function () { call('show_downloads'); });
         $('src-status').appendChild(b);
@@ -624,6 +627,12 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key, v = state.view;
 
+    if (v === 'colophon') {
+      if (k === 'Escape' || k === 'b' || k === 'B') show(state.backTo || 'landing');
+      else if (k === 'q' || k === 'Q') quit();
+      return;
+    }
+
     if (v === 'landing') {
       if (k === 'Enter') { e.preventDefault(); show('source'); }
       else if (k === 'q' || k === 'Q') quit();
@@ -681,6 +690,112 @@
     }
   });
 
+  /* ------------------------------------------------------------ colophon */
+  function link(href, text) {
+    var a = el('a', '', text || href);
+    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+
+  function openColophon() {
+    show('colophon');
+    call('credits').then(renderCredits, function (e) { $('col-version').textContent = errText(e); });
+  }
+
+  function renderCredits(c) {
+    $('col-version').textContent = 'Coda ' + c.version + '. ' + (c.copyright || '') +
+      (c.built ? '' : ' (Running from source: the full credits are generated when the app is built.)');
+    var tbody = $('credits-table').querySelector('tbody');
+    tbody.textContent = '';
+    (c.components || []).forEach(function (comp) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', comp.name));
+      tr.appendChild(el('td', '', comp.version || ''));
+      var lic = el('td');
+      if (comp.licence_file) {
+        var b = el('button', 'inline-link', comp.licence);
+        b.addEventListener('click', function () { showLicence(comp); });
+        lic.appendChild(b);
+      } else lic.textContent = comp.licence;
+      tr.appendChild(lic);
+      var src = el('td');
+      if (comp.source) src.appendChild(link(comp.source, comp.source_label || 'source'));
+      tr.appendChild(src);
+      tbody.appendChild(tr);
+    });
+    var f = c.ffmpeg;
+    $('ffmpeg-note').hidden = !f;
+    if (f) {
+      $('ffmpeg-text').textContent = 'Coda includes FFmpeg ' + f.version + ' (ffmpeg and ffprobe), built by ' + f.builder +
+        '. This build is licensed under the GNU General Public License, version 3 or later. Coda runs it as a separate program. ' +
+        'You may get the complete corresponding source code for the exact version shipped from the links below.';
+      var ul = $('ffmpeg-links');
+      ul.textContent = '';
+      [['FFmpeg ' + f.version + ' source code', f.source],
+       ['Build scripts used for this binary (commit ' + f.build_scripts_commit.slice(0, 12) + ')', f.build_scripts],
+       ['Library versions in this build', f.build_info],
+       ['Full GNU GPL v3 text', f.gpl_url]].forEach(function (pair) {
+        if (!pair[1]) return;
+        var li = el('li');
+        li.appendChild(document.createTextNode(pair[0] + ': '));
+        li.appendChild(link(pair[1]));
+        ul.appendChild(li);
+      });
+      $('ffmpeg-L').textContent = f.licence_output;
+    }
+  }
+
+  function showLicence(comp) {
+    call('licence_text', comp.id).then(function (t) {
+      $('licence-box').hidden = false;
+      $('licence-title').textContent = comp.name + ' — ' + comp.licence;
+      $('licence-text').textContent = t;
+      $('licence-box').scrollIntoView({ block: 'start' });
+    }, function (e) { $('col-version').textContent = errText(e); });
+  }
+
+  /* ------------------------------------------------------------ YouTube support (yt-dlp) */
+  function ytStatus() {
+    job('youtube_support', [], function (p) {
+      if (!p.ok) { $('yt-version').textContent = 'unknown'; return; }
+      var s = p.data;
+      $('yt-version').textContent = s.version
+        ? 'yt-dlp ' + s.version + ' (' + ({ bundled: 'bundled', updated: 'updated', system: 'system' }[s.source] || s.source) + ')'
+        : 'not available';
+      $('yt-reset').hidden = !s.has_update;
+    }).catch(function () { $('yt-version').textContent = 'unknown'; });
+  }
+
+  function ytMsg(text, isError) {
+    $('yt-msg').className = isError ? 'error' : 'foot-note';
+    $('yt-msg').style.fontSize = '13px';
+    $('yt-msg').textContent = text;
+  }
+
+  function ytUpdate() {
+    if (state.ytBusy) return;
+    state.ytBusy = true;
+    $('yt-update').disabled = true;
+    ytMsg('Checking…');
+    job('update_youtube_support', [], function (p) {
+      state.ytBusy = false;
+      $('yt-update').disabled = false;
+      if (!p.ok) return ytMsg(p.error, true);
+      ytMsg(p.data.status === 'current'
+        ? 'Already up to date.'
+        : 'Updated to ' + p.data.version + ' (signature and checksum verified).');
+      ytStatus();
+    }).catch(function (e) { state.ytBusy = false; $('yt-update').disabled = false; ytMsg(errText(e), true); });
+  }
+
+  function ytReset() {
+    job('reset_youtube_support', [], function (p) {
+      if (!p.ok) return ytMsg(p.error, true);
+      ytMsg('Back to the bundled version.');
+      ytStatus();
+    });
+  }
+
   /* scale the 1200×800 page to fit the window, whatever its size */
   function fit() {
     var s = Math.min(window.innerWidth / 1200, window.innerHeight / 800);
@@ -716,6 +831,10 @@
     $('send-finder').addEventListener('click', sendFinder);
     $('listen-saved').addEventListener('click', listenSaved);
     $('again').addEventListener('click', again);
+    $('open-colophon').addEventListener('click', openColophon);
+    $('colophon-back').addEventListener('click', function () { show(state.backTo || 'landing'); });
+    $('yt-update').addEventListener('click', ytUpdate);
+    $('yt-reset').addEventListener('click', ytReset);
     mapEvents();
     buildEditions();
     setTab('search');
