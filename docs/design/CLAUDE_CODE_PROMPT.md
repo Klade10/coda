@@ -2,7 +2,7 @@
 
 ## Context
 - `ringtone.py` (in this repo) is a working Python 3.9+ CLI for macOS. It (1) downloads audio from YouTube with yt-dlp or uses a local song, (2) lets you pick 29 s, preview with afplay/ffplay and save an iPhone-ready .m4a with fades (ffmpeg), and (3) helps send it to the iPhone through iCloud Drive or USB/Finder (.m4r). Its core functions (`get_duration`, `parse_time`, `plan_clip`, `render_clip`, `download_audio`, …) do no printing or input. Keep it that way.
-- `coda-ui/` holds the **approved design**. Read `coda-ui/README.md` first, then open `coda-ui/screens/00-landing.html` in a browser and click through all 4 screens. **Match these screens closely**: layout, type, colors, spacing and wording. The design is already approved, so don't redesign it.
+- `docs/design/` holds the **approved design**. Read `docs/design/README.md` first, then open `docs/design/screens/00-landing.html` in a browser and click through all 4 screens. **Match these screens closely**: layout, type, colors, spacing and wording. The design is already approved, so don't redesign it.
 
 ## Ground rules
 - Before you write code, give me a short plan: file layout, dependencies, how the UI talks to Python, and how each feature works. Wait for my OK.
@@ -19,7 +19,7 @@
   - `coda/web/`: `index.html`, `styles.css`, `app.js`, plus fonts.
   - `ringtone.py`: stays as the entry point. With no arguments, or with `--ui`, it opens the window; with arguments, it runs the CLI.
 - **Fonts:** bundle Fraunces and Inter locally (both are SIL OFL, so include their licence files). No network calls just to load fonts.
-- **Screens:** build them from `coda-ui/screens/`. Turn them into one single-page app with 4 views and keep the exact look. Swap the placeholder data for real data:
+- **Screens:** build them from `docs/design/screens/`. Turn them into one single-page app with 4 views and keep the exact look. Swap the placeholder data for real data:
   - **Loading:** really check for ffmpeg, ffprobe, yt-dlp and deno while the bar fills. If one is missing, show a calm error in the same style with the `brew install …` fix.
   - **Trim:** draw the loudness map from real per-second loudness data (see B3). Clicking or dragging on the map moves the 29-second window.
   - **Listen:** plays the exact clip. While it plays, the button shows "■ Stop" and a playhead moves across the plum window.

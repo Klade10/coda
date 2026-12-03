@@ -23,3 +23,7 @@ build/
 *.dmg.sha256
 build
 build.nosync/
+
+# Tool caches and logs
+.ruff_cache/
+*.log

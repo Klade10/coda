@@ -221,7 +221,7 @@ coda/updater.py      signature-checked yt-dlp updates (coda/pgp.py, coda/ytdlp_k
 coda/api.py          the Python object the window talks to (checks every input)
 scripts/, packaging/ building the .dmg (see below)
 coda/web/            the window: index.html, styles.css, app.js, fonts
-coda-ui/             the approved design and build brief (reference only)
+docs/design/         approved design: screens/ open in any browser, plus the build brief
 tests/               pytest suite: synthetic audio, no network
 ```
 

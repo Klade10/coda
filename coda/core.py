@@ -17,8 +17,7 @@ from typing import Callable, Optional
 from urllib.parse import parse_qs, urlparse
 
 from coda import paths
-from coda.paths import (DEFAULT_DOWNLOAD_DIR, ICLOUD_DRIVE, ICLOUD_RINGTONES,  # noqa: F401
-                        PROJECT_DIR)
+from coda.paths import ICLOUD_DRIVE, ICLOUD_RINGTONES
 
 # ---------------------------------------------------------------------------
 # Settings

@@ -201,10 +201,6 @@ def make_tone(song: Path, start: Optional[float], out_dir: Path, ask_user: bool,
     return core.render_clip(plan, core.output_path_for(song, out_dir, mode))
 
 
-# Kept so older code calling make_ringtone() still works.
-def make_ringtone(song: Path, start: Optional[float], out_dir: Path, ask_user: bool) -> Optional[Path]:
-    return make_tone(song, start, out_dir, ask_user)
-
 
 # ---------------------------------------------------------------------------
 # Step 3 — Set as ringtone
@@ -411,7 +407,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="start at the loudest part of the song (usually the chorus)")
     parser.add_argument("--out-dir", help="where to save the tone "
                                           "(default: iCloud Drive/Ringtones on a Mac)")
-    parser.add_argument("--download-dir", default=str(core.DEFAULT_DOWNLOAD_DIR),
+    parser.add_argument("--download-dir", default=str(paths.DEFAULT_DOWNLOAD_DIR),
                         help="where downloaded MP3s go (default: mp3_downloads next to this script)")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--playlist", dest="playlist", action="store_true", default=None,

@@ -273,9 +273,6 @@ class Api:
         return {}
 
     # ------------------------------------------------------------------ colophon
-    def about(self) -> dict:
-        return {"version": paths.app_version(), "frozen": paths.FROZEN}
-
     def credits(self) -> dict:
         """Components, versions, licences and the ffmpeg source details,
         generated at build time (build/credits/credits.json)."""
